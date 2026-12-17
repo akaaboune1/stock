@@ -127,6 +127,9 @@ label{display:block;font-size:13px;color:var(--mu);margin:12px 0 6px;font-weight
 .viewer{position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:30;display:grid;place-items:center;padding:16px}
 .viewer img{max-width:100%;max-height:100%;border-radius:8px}
 .viewer .icon-btn{position:fixed;top:calc(14px + env(safe-area-inset-top));right:14px}
+.btn.wa{background:#25D366;color:#fff;text-decoration:none}
+#dlg-temp,#dlg-pwd{z-index:12}
+#dlg-back{z-index:11}
 .banner{background:#fef3c7;color:#92400e;padding:10px 14px;border-radius:14px;font-size:13px;margin-bottom:12px}
 </style>
 </head>
@@ -192,6 +195,7 @@ label{display:block;font-size:13px;color:var(--mu);margin:12px 0 6px;font-weight
       </div>
       <div class="top-actions">
         <button class="icon-btn lang-toggle"></button>
+        <button class="icon-btn" data-act="chpwd"><i data-ic="key"></i></button>
         <button class="icon-btn" data-act="logout"><i data-ic="logout"></i></button>
       </div>
     </div>
@@ -284,10 +288,40 @@ label{display:block;font-size:13px;color:var(--mu);margin:12px 0 6px;font-weight
   <img id="viewer-img" alt="">
   <button class="icon-btn" data-act="closeviewer"><i data-ic="close"></i></button>
 </div>
+<div class="backdrop hidden" id="dlg-back"></div>
+<div class="sheet hidden" id="dlg-temp">
+  <div class="grip"></div>
+  <div class="sheet-head">
+    <h2 data-i18n="tempPwdTitle">Mot de passe provisoire</h2>
+    <button class="icon-btn" data-act="closetemp"><i data-ic="close"></i></button>
+  </div>
+  <p class="hint" data-i18n="tempPwdHint">Envoyez ce mot de passe à l’utilisateur. Il devra le changer à sa prochaine connexion.</p>
+  <div class="card" style="text-align:center;margin-top:12px">
+    <div class="meta" id="temp-user" dir="ltr"></div>
+    <div id="temp-pwd" dir="ltr" style="font-size:28px;font-weight:800;letter-spacing:3px;margin-top:6px"></div>
+  </div>
+  <a class="btn block wa" id="temp-wa" target="_blank" rel="noopener"><i data-ic="phone"></i><span data-i18n="sendWhatsApp">Envoyer par WhatsApp</span></a>
+  <button class="btn ghost block" style="margin-top:10px" data-act="closetemp" data-i18n="close">Fermer</button>
+</div>
+<div class="sheet hidden" id="dlg-pwd">
+  <div class="grip"></div>
+  <div class="sheet-head">
+    <h2 data-i18n="changePwd">Changer le mot de passe</h2>
+    <button class="icon-btn" id="pwd-close" data-act="closepwd"><i data-ic="close"></i></button>
+  </div>
+  <p class="hint" id="pwd-hint"></p>
+  <form id="f-pwd">
+    <label data-i18n="newPassword">Nouveau mot de passe</label>
+    <input class="input" id="n-pass" type="password" dir="ltr" autocomplete="new-password" required>
+    <label data-i18n="confirmPassword">Confirmer le mot de passe</label>
+    <input class="input" id="n-pass2" type="password" dir="ltr" autocomplete="new-password" required>
+    <button class="btn block" type="submit" data-i18n="save">Enregistrer</button>
+  </form>
+</div>
 <div class="toast hidden" id="toast"></div>
 <script type="module">
-import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
-import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
+import { initializeApp, deleteApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, onAuthStateChanged, updatePassword } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
 import { getFirestore, doc, getDoc, setDoc, addDoc, updateDoc, deleteDoc, collection, query, orderBy, onSnapshot, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 
 /* ====== CONFIGURATION : collez ici les valeurs de votre projet Firebase ====== */
@@ -310,7 +344,15 @@ const I18N = {
     confirmPassword:'Confirm password', phone:'Phone number',
     submitLogin:'Sign in', submitFirst:'Activate my account', submitForgot:'Send to the manager',
     hintFirst:'Enter the username and phone number registered by the manager, then choose your password.',
-    hintForgot:'Your request goes to the manager. Once approved, use “First access” to choose a new password.',
+    hintForgot:'Your request goes to the administrator, who will send you a temporary password via WhatsApp.',
+    sendTempPwd:'Send a password', resetPwd:'Reset',
+    tempPwdTitle:'Temporary password', close:'Close', sendWhatsApp:'Send via WhatsApp',
+    tempPwdHint:'Send this password to the user. They will have to change it at their next sign-in.',
+    confirmReset:'Create a new temporary password for',
+    waMsg:'Hello {u}, here is your temporary password for the Stock Magasin app: {p}\nSign in with the username “{u}”, then choose a new password.\n{url}',
+    changePwd:'Change password', changePwdHint:'Choose a new password (at least 6 characters).',
+    mustChangePwd:'You are using a temporary password. Choose your own password to continue.',
+    pwdChanged:'Password changed', errRecentLogin:'For security reasons, sign out, sign in again, then retry.',
     photo:'Part photo', takePhoto:'Take a photo', fromGallery:'Gallery',
     errPhoto:'Could not read this image. Try another photo.',
     roleChef:'Team leader', roleMagasin:'Storekeeper', roleAdmin:'Administrator',
@@ -352,7 +394,15 @@ const I18N = {
     confirmPassword:'Confirmer le mot de passe', phone:'Numéro de téléphone',
     submitLogin:'Se connecter', submitFirst:'Activer mon compte', submitForgot:'Envoyer au responsable',
     hintFirst:'Saisissez le nom d’utilisateur et le numéro enregistré par le responsable, puis choisissez votre mot de passe.',
-    hintForgot:'Votre demande est transmise au responsable. Après son accord, utilisez « Premier accès » pour choisir un nouveau mot de passe.',
+    hintForgot:'Votre demande est transmise à l’administrateur, qui vous enverra un mot de passe provisoire par WhatsApp.',
+    sendTempPwd:'Envoyer un mot de passe', resetPwd:'Réinitialiser',
+    tempPwdTitle:'Mot de passe provisoire', close:'Fermer', sendWhatsApp:'Envoyer par WhatsApp',
+    tempPwdHint:'Envoyez ce mot de passe à l’utilisateur. Il devra le changer à sa prochaine connexion.',
+    confirmReset:'Créer un nouveau mot de passe provisoire pour',
+    waMsg:'Bonjour {u}, voici votre mot de passe provisoire pour l’application Stock Magasin : {p}\nConnectez-vous avec le nom d’utilisateur « {u} », puis choisissez un nouveau mot de passe.\n{url}',
+    changePwd:'Changer le mot de passe', changePwdHint:'Choisissez un nouveau mot de passe (6 caractères minimum).',
+    mustChangePwd:'Vous utilisez un mot de passe provisoire. Choisissez votre propre mot de passe pour continuer.',
+    pwdChanged:'Mot de passe modifié', errRecentLogin:'Pour des raisons de sécurité, déconnectez-vous, reconnectez-vous, puis réessayez.',
     photo:'Photo de la pièce', takePhoto:'Prendre une photo', fromGallery:'Galerie',
     errPhoto:'Impossible de lire cette image. Essayez une autre photo.',
     roleChef:'Chef d’équipe', roleMagasin:'Magasinier', roleAdmin:'Administrateur',
@@ -585,6 +635,8 @@ onAuthStateChanged(auth, user => {
   if (!user) {
     me = null;
     stopListeners();
+    for (const id of ['dlg-pwd', 'dlg-temp', 'dlg-back']) $(id).classList.add('hidden');
+    $('dlg-pwd').dataset.forced = '';
     showScreen('auth');
     return;
   }
@@ -599,11 +651,12 @@ function enterApp() {
   showScreen('app');
   $('me-name').textContent = me.username;
   $('me-role').textContent = roleName(me.role);
-  $('fab').classList.toggle('hidden', me.role === 'magasin');
+  $('fab').classList.toggle('hidden', me.role !== 'chef');
   $('opt-admin').hidden = !isAdmin();
   $('opt-admin').disabled = !isAdmin();
   setTab('requests');
   startListeners();
+  if (me.tempPwd) openPwd(true);
 }
 
 /* ====== Données en temps réel ====== */
@@ -616,7 +669,7 @@ function startListeners() {
   const onErr = err => toast(errText(err));
   unsubs.push(onSnapshot(query(collection(db, 'requests'), orderBy('createdAt', 'desc')),
     s => { requests = s.docs.map(d => ({ id: d.id, ...d.data() })); renderRequests(); }, onErr));
-  if (isStaff()) {
+  if (isAdmin()) {
     unsubs.push(onSnapshot(collection(db, 'pending'),
       s => { pendings = s.docs.map(d => ({ id: d.id, ...d.data() })); renderUsers(); }, onErr));
     unsubs.push(onSnapshot(collection(db, 'resetRequests'),
@@ -636,7 +689,7 @@ function setTab(k) {
 function renderNav() {
   if (!me) return;
   const items = [{ k: 'requests', icon: 'box', label: 'navRequests' }];
-  if (isStaff()) items.push({ k: 'users', icon: 'users', label: 'navUsers' });
+  if (isAdmin()) items.push({ k: 'users', icon: 'users', label: 'navUsers' });
   $('nav').innerHTML = items.map(i =>
     `<button data-tab="${i.k}" class="${tab === i.k ? 'on' : ''}">${ic(i.icon)}<span>${t(i.label)}</span></button>`
   ).join('');
@@ -803,7 +856,7 @@ $('f-req').addEventListener('submit', e => {
 /* ====== Gestion des utilisateurs (magasinier / admin) ====== */
 const phoneOf = u => users.find(x => x.username === u)?.phone || '';
 function renderUsers() {
-  if (!me || !isStaff()) return;
+  if (!me || !isAdmin()) return;
   const roleLabel = roleName;
   const empty = `<div class="empty" style="padding:14px">—</div>`;
 
@@ -812,7 +865,7 @@ function renderUsers() {
       <div><b dir="ltr">${esc(r.id)}</b><br><small dir="ltr">${esc(r.phone)}</small></div>
       <div class="inline">
         ${phoneOf(r.id) && phoneOf(r.id) !== r.phone ? `<span class="tag red">${t('phoneMismatch')}</span>` : ''}
-        <button class="btn sm" data-act="reset" data-id="${esc(r.id)}">${ic('key')}${t('allowReset')}</button>
+        <button class="btn sm wa" data-act="reset" data-id="${esc(r.id)}">${ic('key')}${t('sendTempPwd')}</button>
         <button class="btn ghost sm" data-act="delreset" data-id="${esc(r.id)}">${ic('close')}</button>
       </div>
     </div>`).join('') : `<div class="empty" style="padding:14px">${t('noResets')}</div>`;
@@ -843,6 +896,7 @@ function renderUsers() {
       ${info}
       <div class="inline">
         <button class="btn ghost sm" data-act="edituser" data-id="${u.id}">${ic('edit')}${t('edit')}</button>
+        ${u.id !== me.uid ? `<button class="btn ghost sm" data-act="reset" data-id="${esc(u.username)}">${ic('key')}${t('resetPwd')}</button>` : ''}
         ${u.id !== me.uid ? `<button class="btn red sm" data-act="deluser" data-id="${u.id}">${ic('trash')}${t('delete')}</button>` : ''}
       </div>
     </div>`;
@@ -874,23 +928,97 @@ async function deleteRequest(id) {
   deleteDoc(doc(db, 'requests', id)).catch(err => toast(errText(err)));
 }
 
+function genPassword() {
+  const abc = 'abcdefghjkmnpqrstuvwxyz23456789';
+  const r = new Uint32Array(8);
+  crypto.getRandomValues(r);
+  return Array.from(r, v => abc[v % abc.length]).join('');
+}
+function waNumber(p) {
+  let d = String(p || '').replace(/\D/g, '');
+  if (d.startsWith('00')) d = d.slice(2);
+  else if (d.startsWith('0')) d = '212' + d.slice(1);
+  return d;
+}
+function showBack(on) { $('dlg-back').classList.toggle('hidden', !on); }
+
+// Recrée le compte avec un mot de passe provisoire (sans quitter la session admin)
 async function doReset(username, btn) {
   const old = users.find(x => x.username === username);
   if (!old) return toast(t('errNoAccount'));
+  if (old.id === me.uid) return;
+  if (!confirm(t('confirmReset') + ' ' + username + ' ?')) return;
   btn.disabled = true;
+  const temp = genPassword();
+  const gen = Date.now();
+  const email = emailOf(username, gen);
+  let sec = null;
   try {
     await setDoc(doc(db, 'pending', username), {
-      phone: old.phone, role: old.role, gen: Date.now(), createdAt: serverTimestamp()
+      phone: old.phone, role: old.role, gen, createdAt: serverTimestamp()
     });
+    sec = initializeApp(FIREBASE_CONFIG, 'reset-' + gen);
+    const sAuth = getAuth(sec);
+    const sDb = getFirestore(sec);
+    const cred = await createUserWithEmailAndPassword(sAuth, email, temp);
+    await setDoc(doc(sDb, 'users', cred.user.uid), {
+      username, phone: old.phone, role: old.role, tempPwd: true, createdAt: serverTimestamp()
+    });
+    await setDoc(doc(sDb, 'accounts', username), { email, uid: cred.user.uid });
+    await deleteDoc(doc(sDb, 'pending', username)).catch(() => {});
+    await signOut(sAuth);
     await deleteDoc(doc(db, 'users', old.id));
-    await deleteDoc(doc(db, 'resetRequests', username));
-    toast(t('resetDone'));
+    await deleteDoc(doc(db, 'resetRequests', username)).catch(() => {});
+    const text = t('waMsg').replace('{u}', username).replace('{p}', temp).replace('{url}', location.origin + location.pathname);
+    $('temp-user').textContent = username + ' · ' + old.phone;
+    $('temp-pwd').textContent = temp;
+    $('temp-wa').href = 'https://wa.me/' + waNumber(old.phone) + '?text=' + encodeURIComponent(text);
+    showBack(true);
+    $('dlg-temp').classList.remove('hidden');
   } catch (err) {
     toast(errText(err));
   } finally {
+    if (sec) deleteApp(sec).catch(() => {});
     btn.disabled = false;
   }
 }
+
+// Changement de mot de passe (obligatoire après un mot de passe provisoire)
+function openPwd(forced) {
+  $('pwd-hint').textContent = t(forced ? 'mustChangePwd' : 'changePwdHint');
+  $('pwd-close').classList.toggle('hidden', forced);
+  $('dlg-pwd').dataset.forced = forced ? '1' : '';
+  showBack(true);
+  $('dlg-pwd').classList.remove('hidden');
+}
+function closePwd() {
+  if ($('dlg-pwd').dataset.forced) return;
+  $('dlg-pwd').classList.add('hidden');
+  showBack(false);
+}
+$('f-pwd').addEventListener('submit', async e => {
+  e.preventDefault();
+  const p1 = $('n-pass').value, p2 = $('n-pass2').value;
+  if (p1.length < 6) return toast(t('errShort'));
+  if (p1 !== p2) return toast(t('errMismatch'));
+  const btn = e.target.querySelector('button[type=submit]');
+  btn.disabled = true;
+  try {
+    await updatePassword(auth.currentUser, p1);
+    if (me.tempPwd) {
+      await updateDoc(doc(db, 'users', me.uid), { tempPwd: false });
+      me.tempPwd = false;
+    }
+    e.target.reset();
+    $('dlg-pwd').dataset.forced = '';
+    closePwd();
+    toast(t('pwdChanged'));
+  } catch (err) {
+    toast(err?.code === 'auth/requires-recent-login' ? t('errRecentLogin') : errText(err));
+  } finally {
+    btn.disabled = false;
+  }
+});
 
 $('f-pending').addEventListener('submit', e => {
   e.preventDefault();
@@ -936,6 +1064,9 @@ document.addEventListener('click', e => {
     case 'saveuser':  return saveUser(x.dataset.id);
     case 'deluser':   return deleteUser(x.dataset.id);
     case 'delreq':    return deleteRequest(x.dataset.id);
+    case 'chpwd':     return openPwd(false);
+    case 'closepwd':  return closePwd();
+    case 'closetemp': $('dlg-temp').classList.add('hidden'); return showBack(false);
     case 'pickcam':   return $('r-cam').click();
     case 'pickgal':   return $('r-gal').click();
     case 'rmphoto':   return setPhoto(null);
