@@ -349,7 +349,7 @@ const I18N = {
     tempPwdTitle:'Temporary password', close:'Close', sendWhatsApp:'Send via WhatsApp',
     tempPwdHint:'Send this password to the user. They will have to change it at their next sign-in.',
     confirmReset:'Create a new temporary password for',
-    waMsg:'Hello {u}, here is your temporary password for the Stock Magasin app: {p}\nSign in with the username “{u}”, then choose a new password.\n{url}',
+    waMsg:'Hello "{u}", your temporary password is: {p}',
     changePwd:'Change password', changePwdHint:'Choose a new password (at least 6 characters).',
     mustChangePwd:'You are using a temporary password. Choose your own password to continue.',
     pwdChanged:'Password changed', errRecentLogin:'For security reasons, sign out, sign in again, then retry.',
@@ -399,7 +399,7 @@ const I18N = {
     tempPwdTitle:'Mot de passe provisoire', close:'Fermer', sendWhatsApp:'Envoyer par WhatsApp',
     tempPwdHint:'Envoyez ce mot de passe à l’utilisateur. Il devra le changer à sa prochaine connexion.',
     confirmReset:'Créer un nouveau mot de passe provisoire pour',
-    waMsg:'Bonjour {u}, voici votre mot de passe provisoire pour l’application Stock Magasin : {p}\nConnectez-vous avec le nom d’utilisateur « {u} », puis choisissez un nouveau mot de passe.\n{url}',
+    waMsg:'Bonjour "{u}", votre mot de passe provisoire est : {p}',
     changePwd:'Changer le mot de passe', changePwdHint:'Choisissez un nouveau mot de passe (6 caractères minimum).',
     mustChangePwd:'Vous utilisez un mot de passe provisoire. Choisissez votre propre mot de passe pour continuer.',
     pwdChanged:'Mot de passe modifié', errRecentLogin:'Pour des raisons de sécurité, déconnectez-vous, reconnectez-vous, puis réessayez.',
@@ -969,7 +969,7 @@ async function doReset(username, btn) {
     await signOut(sAuth);
     await deleteDoc(doc(db, 'users', old.id));
     await deleteDoc(doc(db, 'resetRequests', username)).catch(() => {});
-    const text = t('waMsg').replace('{u}', username).replace('{p}', temp).replace('{url}', location.origin + location.pathname);
+    const text = t('waMsg').split('{u}').join(username.charAt(0).toUpperCase() + username.slice(1)).split('{p}').join(temp).split('{url}').join(location.origin + location.pathname);
     $('temp-user').textContent = username + ' · ' + old.phone;
     $('temp-pwd').textContent = temp;
     $('temp-wa').href = 'https://wa.me/' + waNumber(old.phone) + '?text=' + encodeURIComponent(text);
