@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1e40af">
+<title>Stock Magasin</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%231e40af'/%3E%3Cpath d='M4 8l8-4 8 4v8l-8 4-8-4zM4 8l8 4 8-4M12 12v8' fill='none' stroke='white' stroke-width='1.8' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style>
+:root{--p:#1e40af;--p2:#3b82f6;--bg:#f1f5f9;--card:#fff;--tx:#0f172a;--mu:#64748b;--ln:#e2e8f0;--red:#ef4444;--or:#f59e0b;--gr:#16a34a;--r:18px;--sh:0 1px 2px rgba(15,23,42,.06),0 4px 16px rgba(15,23,42,.06)}
+@media (prefers-color-scheme:dark){:root{--bg:#0b1220;--card:#162033;--tx:#e2e8f0;--mu:#94a3b8;--ln:#24324a}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Arabic",Tahoma,sans-serif;background:var(--bg);color:var(--tx);font-size:15px;line-height:1.45}
+button,input,select,textarea{font:inherit;color:inherit}
+.hidden{display:none!important}
+.ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+/* Écran de connexion */
+#screen-auth{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;background:linear-gradient(160deg,#1e3a8a 0%,#2563eb 55%,#60a5fa 100%)}
+.auth-box{width:100%;max-width:400px}
+.brand{text-align:center;color:#fff;margin-bottom:20px}
+.logo{width:72px;height:72px;border-radius:22px;background:rgba(255,255,255,.18);display:grid;place-items:center;margin:0 auto 12px}
+.logo .ic{width:38px;height:38px;stroke:#fff;stroke-width:1.8}
+.brand h1{margin:0;font-size:22px}
+.brand p{margin:4px 0 0;opacity:.85;font-size:14px}
+.panel{background:var(--card);border-radius:24px;padding:20px;box-shadow:0 20px 50px rgba(0,0,0,.25)}
+.seg{display:grid;grid-template-columns:1fr 1fr 1fr;background:var(--bg);border-radius:14px;padding:4px;gap:4px;margin-bottom:8px}
+.seg button{border:0;background:transparent;padding:9px 4px;border-radius:10px;font-size:13px;color:var(--mu);cursor:pointer}
+.seg button.on{background:var(--card);color:var(--p);font-weight:700;box-shadow:var(--sh)}
+label{display:block;font-size:13px;color:var(--mu);margin:12px 0 6px;font-weight:600}
+.field{position:relative}
+.field .ic{position:absolute;top:50%;transform:translateY(-50%);inset-inline-start:12px;color:var(--mu);pointer-events:none;width:18px;height:18px}
+.input{width:100%;padding:12px 14px;border:1.5px solid var(--ln);border-radius:14px;background:var(--bg);outline:none}
+.field .input{padding-inline-start:40px}
+.input:focus{border-color:var(--p2);box-shadow:0 0 0 4px rgba(59,130,246,.18)}
+.hint{font-size:12.5px;color:var(--mu);margin:10px 2px 0;line-height:1.5}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 16px;border:0;border-radius:14px;background:var(--p);color:#fff;font-weight:700;cursor:pointer}
+.btn:active{transform:scale(.98)}
+.btn:disabled{opacity:.6;cursor:default}
+.btn .ic{width:16px;height:16px}
+.btn.block{width:100%;margin-top:18px}
+.btn.or{background:var(--or);color:#1f2937}
+.btn.gr{background:var(--gr)}
+.btn.ghost{background:transparent;color:var(--tx);border:1.5px solid var(--ln)}
+.btn.red{background:#fee2e2;color:#b91c1c}
+.btn.sm{padding:8px 12px;font-size:13px;border-radius:12px}
+.msg{min-height:20px;font-size:13.5px;margin-top:12px;text-align:center;font-weight:600}
+.msg.err{color:var(--red)}
+.msg.ok{color:var(--gr)}
+.lang-toggle{margin:16px auto 0;display:block;background:rgba(255,255,255,.15);color:#fff;border:0;padding:8px 16px;border-radius:999px;cursor:pointer;font-size:13px}
+/* Coque de l'application */
+#screen-app{min-height:100vh;display:flex;flex-direction:column}
+.topbar{position:sticky;top:0;z-index:5;background:var(--p);color:#fff;padding:14px 16px 18px;border-radius:0 0 26px 26px;box-shadow:0 10px 30px rgba(30,64,175,.3)}
+.topbar .row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.me{display:flex;align-items:center;gap:10px}
+.avatar{width:42px;height:42px;border-radius:14px;background:rgba(255,255,255,.2);display:grid;place-items:center}
+.me b{display:block;font-size:16px}
+.me small{opacity:.85;font-size:12.5px}
+.icon-btn{width:40px;height:40px;border-radius:12px;border:0;background:rgba(255,255,255,.18);color:#fff;display:grid;place-items:center;cursor:pointer}
+.top-actions{display:flex;gap:8px}
+.content{flex:1;padding:16px 16px 120px;max-width:760px;width:100%;margin:0 auto}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:0 0 14px}
+.stat{background:var(--card);border-radius:var(--r);padding:12px;box-shadow:var(--sh)}
+.stat .n{font-size:24px;font-weight:800}
+.stat .l{font-size:12px;color:var(--mu)}
+.stat .dot{display:block;width:10px;height:10px;border-radius:50%;margin-bottom:8px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin-bottom:12px;scrollbar-width:none}
+.chip{flex:none;border:1.5px solid var(--ln);background:var(--card);padding:7px 14px;border-radius:999px;font-size:13px;cursor:pointer;color:var(--tx)}
+.chip.on{background:var(--tx);border-color:var(--tx);color:var(--bg)}
+.sec-title{font-size:16px;font-weight:800;margin:22px 2px 10px}
+.card{background:var(--card);border-radius:var(--r);padding:16px;box-shadow:var(--sh);margin-bottom:12px}
+.req{background:var(--card);border-radius:var(--r);padding:14px 14px 14px 16px;box-shadow:var(--sh);margin-bottom:12px;border-inline-start:6px solid var(--mu)}
+.req.open{border-inline-start-color:var(--red)}
+.req.progress{border-inline-start-color:var(--or)}
+.req.done{border-inline-start-color:var(--gr)}
+.req-top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.req h3{margin:0;font-size:15.5px}
+.ref{color:var(--mu);font-size:12.5px}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;color:#fff;font-size:12px;font-weight:700;white-space:nowrap}
+.pill .ic{width:14px;height:14px;stroke-width:2.4}
+.pill.open{background:var(--red)}
+.pill.progress{background:var(--or);color:#1f2937}
+.pill.done{background:var(--gr)}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.tag{font-size:12px;padding:3px 9px;border-radius:8px;background:var(--bg);color:var(--mu);font-weight:600}
+.tag.red{background:#fee2e2;color:#b91c1c}
+.meta{font-size:12.5px;color:var(--mu);margin-top:8px}
+.note{margin-top:8px;font-size:14px;background:var(--bg);padding:8px 10px;border-radius:10px}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.empty{text-align:center;color:var(--mu);padding:40px 10px}
+.empty .ic{width:44px;height:44px;margin-bottom:8px;opacity:.6}
+.row-item{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--ln);flex-wrap:wrap}
+.row-item:last-child{border-bottom:0}
+.row-item small{color:var(--mu)}
+.inline{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.inline .input{max-width:180px;padding:9px 12px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media (max-width:480px){.grid2{grid-template-columns:1fr}}
+/* Navigation, bouton flottant, feuille */
+.nav{position:fixed;bottom:0;inset-inline:0;background:var(--card);border-top:1px solid var(--ln);display:flex;justify-content:space-around;padding:8px 10px calc(8px + env(safe-area-inset-bottom));z-index:6}
+.nav button{flex:1;border:0;background:transparent;color:var(--mu);display:flex;flex-direction:column;align-items:center;gap:3px;font-size:12px;padding:6px;cursor:pointer;border-radius:12px}
+.nav button.on{color:var(--p);font-weight:700}
+.fab{position:fixed;bottom:88px;inset-inline-end:18px;width:58px;height:58px;border-radius:20px;border:0;background:linear-gradient(135deg,var(--p),var(--p2));color:#fff;box-shadow:0 12px 26px rgba(37,99,235,.45);display:grid;place-items:center;cursor:pointer;z-index:6}
+.fab .ic{width:26px;height:26px;stroke-width:2.4}
+.backdrop{position:fixed;inset:0;background:rgba(15,23,42,.45);z-index:9}
+.sheet{position:fixed;inset-inline:0;bottom:0;background:var(--card);border-radius:24px 24px 0 0;padding:14px 18px calc(18px + env(safe-area-inset-bottom));z-index:10;max-height:90vh;overflow:auto;box-shadow:0 -10px 40px rgba(0,0,0,.2)}
+.grip{width:44px;height:5px;border-radius:9px;background:var(--ln);margin:0 auto 12px}
+.sheet-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.sheet-head h2{margin:0;font-size:18px}
+.sheet .icon-btn{background:var(--bg);color:var(--tx)}
+.seg2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:4px}
+.seg2 button{border:1.5px solid var(--ln);background:var(--bg);border-radius:14px;padding:12px;cursor:pointer;text-align:start;color:var(--tx)}
+.seg2 button.on{border-color:var(--p2);background:rgba(59,130,246,.1);box-shadow:0 0 0 3px rgba(59,130,246,.15)}
+.seg2 b{display:block;font-size:14px}
+.seg2 small{color:var(--mu);font-size:12px}
+.toast{position:fixed;bottom:160px;left:50%;transform:translateX(-50%);background:var(--tx);color:var(--bg);padding:10px 18px;border-radius:999px;font-size:13.5px;z-index:20;box-shadow:0 10px 30px rgba(0,0,0,.25);max-width:90vw;text-align:center}
+.banner{background:#fef3c7;color:#92400e;padding:10px 14px;border-radius:14px;font-size:13px;margin-bottom:12px}
+</style>
+</head>
+<body>
+<!-- ÉCRAN DE CONNEXION -->
+<section id="screen-auth">
+  <div class="auth-box">
+    <div class="brand">
+      <div class="logo"><i data-ic="box"></i></div>
+      <h1 data-i18n="appName"></h1>
+      <p data-i18n="tagline"></p>
+    </div>
+    <div class="panel">
+      <div class="seg">
+        <button data-mode="login" class="on" data-i18n="modeLogin"></button>
+        <button data-mode="first" data-i18n="modeFirst"></button>
+        <button data-mode="forgot" data-i18n="modeForgot"></button>
+      </div>
+
+      <form id="f-login">
+        <label data-i18n="username"></label>
+        <div class="field"><i data-ic="user"></i><input class="input" id="l-user" dir="ltr" autocomplete="username" required></div>
+        <label data-i18n="password"></label>
+        <div class="field"><i data-ic="lock"></i><input class="input" id="l-pass" type="password" dir="ltr" autocomplete="current-password" required></div>
+        <button class="btn block" type="submit" data-i18n="submitLogin"></button>
+      </form>
+
+      <form id="f-first" class="hidden">
+        <p class="hint" data-i18n="hintFirst"></p>
+        <label data-i18n="username"></label>
+        <div class="field"><i data-ic="user"></i><input class="input" id="p-user" dir="ltr" autocomplete="username" required></div>
+        <label data-i18n="phone"></label>
+        <div class="field"><i data-ic="phone"></i><input class="input" id="p-phone" type="tel" dir="ltr" required></div>
+        <label data-i18n="newPassword"></label>
+        <div class="field"><i data-ic="lock"></i><input class="input" id="p-pass" type="password" dir="ltr" autocomplete="new-password" required></div>
+        <label data-i18n="confirmPassword"></label>
+        <div class="field"><i data-ic="lock"></i><input class="input" id="p-pass2" type="password" dir="ltr" autocomplete="new-password" required></div>
+        <button class="btn block" type="submit" data-i18n="submitFirst"></button>
+      </form>
+
+      <form id="f-forgot" class="hidden">
+        <p class="hint" data-i18n="hintForgot"></p>
+        <label data-i18n="username"></label>
+        <div class="field"><i data-ic="user"></i><input class="input" id="k-user" dir="ltr" required></div>
+        <label data-i18n="phone"></label>
+        <div class="field"><i data-ic="phone"></i><input class="input" id="k-phone" type="tel" dir="ltr" required></div>
+        <button class="btn block" type="submit" data-i18n="submitForgot"></button>
+      </form>
+
+      <div class="msg" id="auth-msg"></div>
+    </div>
+    <button class="lang-toggle"></button>
+  </div>
+</section>
+
+<!-- APPLICATION -->
+<section id="screen-app" class="hidden">
+  <header class="topbar">
+    <div class="row">
+      <div class="me">
+        <div class="avatar"><i data-ic="user"></i></div>
+        <div><b id="me-name"></b><small id="me-role"></small></div>
+      </div>
+      <div class="top-actions">
+        <button class="icon-btn lang-toggle"></button>
+        <button class="icon-btn" data-act="logout"><i data-ic="logout"></i></button>
+      </div>
+    </div>
+  </header>
+
+  <main class="content">
+    <section id="tab-requests">
+      <div class="stats hidden" id="stats"></div>
+      <div class="chips hidden" id="filters"></div>
+      <div id="list"></div>
+    </section>
+
+    <section id="tab-users" class="hidden">
+      <div class="sec-title" data-i18n="resetRequests"></div>
+      <div class="card" id="list-resets"></div>
+
+      <div class="sec-title" data-i18n="addUser"></div>
+      <div class="card">
+        <p class="hint" data-i18n="addUserHint"></p>
+        <form id="f-pending">
+          <div class="grid2">
+            <div><label data-i18n="username"></label><input class="input" id="u-name" dir="ltr" required></div>
+            <div><label data-i18n="phone"></label><input class="input" id="u-phone" type="tel" dir="ltr" required></div>
+          </div>
+          <label data-i18n="role"></label>
+          <select class="input" id="u-role">
+            <option value="chef" data-i18n="roleChef"></option>
+            <option value="magasin" data-i18n="roleMagasin"></option>
+          </select>
+          <button class="btn block" type="submit" data-i18n="add"></button>
+        </form>
+      </div>
+
+      <div class="sec-title" data-i18n="pendingUsers"></div>
+      <div class="card" id="list-pending"></div>
+
+      <div class="sec-title" data-i18n="activeUsers"></div>
+      <div class="card" id="list-users"></div>
+    </section>
+  </main>
+
+  <button class="fab hidden" id="fab" data-act="new"><i data-ic="plus"></i></button>
+  <nav class="nav" id="nav"></nav>
+</section>
+
+<div class="backdrop hidden" id="backdrop" data-act="close"></div>
+<div class="sheet hidden" id="sheet">
+  <div class="grip"></div>
+  <div class="sheet-head">
+    <h2 data-i18n="newRequest"></h2>
+    <button class="icon-btn" data-act="close"><i data-ic="close"></i></button>
+  </div>
+  <form id="f-req">
+    <div class="seg2">
+      <button type="button" data-type="rupture"><b data-i18n="ruptureType"></b><small data-i18n="ruptureHint"></small></button>
+      <button type="button" data-type="demande"><b data-i18n="demandType"></b><small data-i18n="demandHint"></small></button>
+    </div>
+    <label data-i18n="piece"></label>
+    <input class="input" id="r-piece" required>
+    <div class="grid2">
+      <div><label data-i18n="ref"></label><input class="input" id="r-ref" dir="ltr"></div>
+      <div id="qty-wrap"><label data-i18n="qty"></label><input class="input" id="r-qty" type="number" min="1" value="1"></div>
+    </div>
+    <div id="urg-wrap">
+      <label data-i18n="urgence"></label>
+      <select class="input" id="r-urgence">
+        <option value="normal" data-i18n="normal"></option>
+        <option value="urgent" data-i18n="urgent"></option>
+      </select>
+    </div>
+    <label data-i18n="note"></label>
+    <textarea class="input" id="r-note" rows="2"></textarea>
+    <button class="btn block" type="submit" data-i18n="send"></button>
+  </form>
+</div>
+
+<div class="toast hidden" id="toast"></div>
+<script type="module">
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
+import { getFirestore, doc, getDoc, setDoc, addDoc, updateDoc, deleteDoc, collection, query, orderBy, onSnapshot, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+import { getFunctions, httpsCallable } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-functions.js';
+
+/* ====== CONFIGURATION : collez ici les valeurs de votre projet Firebase ====== */
+const FIREBASE_CONFIG = {
+  apiKey: 'AIzaSyB9y5Xfjm2r0rQHADj52kzzuImsebavIeU',
+  authDomain: 'gestion-des-stocks-c5792.firebaseapp.com',
+  projectId: 'gestion-des-stocks-c5792',
+  storageBucket: 'gestion-des-stocks-c5792.firebasestorage.app',
+  messagingSenderId: '930729901984',
+  appId: '1:930729901984:web:7f596e312e1cd7d16c6ec5'
+};
+const FUNCTIONS_REGION = 'europe-west1';
+const DOMAIN = 'stock.app'; // domaine fictif : le nom d'utilisateur devient nom@stock.app
+
+/* ====== Textes FR / AR ====== */
+const I18N = {
+  ar: {
+    appName:'تتبع قطع الغيار', tagline:'المخزن ↔ رئيس الفريق',
+    modeLogin:'الدخول', modeFirst:'أول دخول', modeForgot:'نسيت الكلمة',
+    username:'اسم المستخدم', password:'كلمة المرور', newPassword:'كلمة مرور جديدة',
+    confirmPassword:'تأكيد كلمة المرور', phone:'رقم الهاتف',
+    submitLogin:'دخول', submitFirst:'تفعيل الحساب', submitForgot:'إرسال الطلب إلى المسؤول',
+    hintFirst:'أدخل اسم المستخدم ورقم الهاتف الذي سجّله المسؤول، ثم اختر كلمة مرورك.',
+    hintForgot:'سيصل طلبك إلى المسؤول الذي يعيد تعيين كلمة المرور لك.',
+    roleChef:'رئيس الفريق', roleMagasin:'المخزن',
+    navRequests:'الطلبات', navUsers:'المستخدمون', newRequest:'طلب جديد',
+    ruptureType:'المخزون صفر', ruptureHint:'إعلان نفاد القطعة',
+    demandType:'طلب قطعة', demandHint:'طلب شراء قطعة جديدة',
+    piece:'اسم القطعة', ref:'المرجع', qty:'الكمية', urgence:'الأولوية',
+    normal:'عادية', urgent:'مستعجلة (توقف الخط)', note:'ملاحظة', send:'إرسال الطلب',
+    statusOpen:'مفتوح', statusProgress:'قيد المعالجة', statusDone:'القطعة في المخزن',
+    all:'الكل', take:'استلام الطلب', ready:'القطعة في المخزن', reopen:'إعادة فتح',
+    stockZero:'مخزون صفر', demand:'طلب', urgentTag:'مستعجل', by:'بواسطة',
+    resetRequests:'طلبات استرجاع كلمة المرور', provisional:'كلمة مرور مؤقتة',
+    setBtn:'تعيين', resetDone:'تم تعيين كلمة المرور المؤقتة. سلّمها للمستخدم شخصياً.',
+    noResets:'لا توجد طلبات استرجاع',
+    addUser:'إضافة مستخدم',
+    addUserHint:'أضف الاسم ورقم الهاتف والصلاحية. يدخل المستخدم لأول مرة بهذه البيانات ويختار كلمة مروره.',
+    role:'الصلاحية', add:'إضافة', pendingUsers:'بانتظار أول دخول', activeUsers:'الحسابات المفعّلة',
+    delete:'حذف', empty:'لا توجد طلبات بعد', emptyFilter:'لا توجد طلبات في هذه الحالة',
+    saved:'تم الحفظ', sent:'تم إرسال الطلب إلى المخزن',
+    errBadLogin:'اسم المستخدم أو كلمة المرور غير صحيحة',
+    errNoPending:'لم نجد حساباً بهذه البيانات. تحقق من الاسم والهاتف أو اطلب من المسؤول إضافتك.',
+    errMismatch:'كلمتا المرور غير متطابقتين',
+    errShort:'كلمة المرور يجب أن تكون 6 أحرف على الأقل',
+    errUser:'اسم المستخدم: أحرف لاتينية وأرقام و . _ - فقط',
+    errPhone:'رقم هاتف غير صالح', errExists:'هذا الحساب مفعّل مسبقاً. استعمل تبويب الدخول.',
+    errNetwork:'تعذّر الاتصال. تحقق من الإنترنت وحاول مجدداً.',
+    errPermission:'ليست لديك صلاحية', errRequired:'املأ الحقل المطلوب',
+    errTooMany:'محاولات كثيرة. انتظر قليلاً ثم حاول مجدداً.',
+    okForgot:'تم إرسال طلبك إلى المسؤول.'
+  },
+  fr: {
+    appName:'Suivi pièces de rechange', tagline:'Magasin ↔ Chef d’équipe',
+    modeLogin:'Connexion', modeFirst:'Premier accès', modeForgot:'Mot de passe oublié',
+    username:'Nom d’utilisateur', password:'Mot de passe', newPassword:'Nouveau mot de passe',
+    confirmPassword:'Confirmer le mot de passe', phone:'Numéro de téléphone',
+    submitLogin:'Se connecter', submitFirst:'Activer mon compte', submitForgot:'Envoyer au responsable',
+    hintFirst:'Saisissez le nom d’utilisateur et le numéro enregistré par le responsable, puis choisissez votre mot de passe.',
+    hintForgot:'Votre demande sera transmise au responsable, qui réinitialisera votre mot de passe.',
+    roleChef:'Chef d’équipe', roleMagasin:'Magasinier',
+    navRequests:'Demandes', navUsers:'Utilisateurs', newRequest:'Nouvelle demande',
+    ruptureType:'Stock à 0', ruptureHint:'Déclarer une pièce épuisée',
+    demandType:'Demande de pièce', demandHint:'Commander une pièce',
+    piece:'Désignation', ref:'Référence', qty:'Quantité', urgence:'Priorité',
+    normal:'Normale', urgent:'Urgente (arrêt de ligne)', note:'Commentaire', send:'Envoyer la demande',
+    statusOpen:'Ouvert', statusProgress:'En cours', statusDone:'Pièce en magasin',
+    all:'Toutes', take:'Prendre en charge', ready:'Pièce en magasin', reopen:'Rouvrir',
+    stockZero:'Stock à 0', demand:'Demande', urgentTag:'Urgent', by:'par',
+    resetRequests:'Demandes de réinitialisation', provisional:'Mot de passe provisoire',
+    setBtn:'Définir', resetDone:'Mot de passe provisoire défini. Remettez-le à l’utilisateur en main propre.',
+    noResets:'Aucune demande',
+    addUser:'Ajouter un utilisateur',
+    addUserHint:'Indiquez le nom, le numéro et le rôle. L’utilisateur se connecte la première fois avec ces informations et choisit son mot de passe.',
+    role:'Rôle', add:'Ajouter', pendingUsers:'En attente de premier accès', activeUsers:'Comptes activés',
+    delete:'Supprimer', empty:'Aucune demande pour le moment', emptyFilter:'Aucune demande dans cette catégorie',
+    saved:'Enregistré', sent:'Demande envoyée au magasin',
+    errBadLogin:'Nom d’utilisateur ou mot de passe incorrect',
+    errNoPending:'Aucun compte ne correspond. Vérifiez le nom et le numéro, ou demandez au responsable de vous ajouter.',
+    errMismatch:'Les deux mots de passe ne correspondent pas',
+    errShort:'Le mot de passe doit contenir au moins 6 caractères',
+    errUser:'Nom d’utilisateur : lettres latines, chiffres, . _ - uniquement',
+    errPhone:'Numéro de téléphone invalide', errExists:'Ce compte est déjà activé. Utilisez la connexion.',
+    errNetwork:'Connexion impossible. Vérifiez internet et réessayez.',
+    errPermission:'Accès refusé', errRequired:'Remplissez le champ obligatoire',
+    errTooMany:'Trop de tentatives. Patientez puis réessayez.',
+    okForgot:'Votre demande a été envoyée au responsable.'
+  }
+};
+
+/* ====== Icônes (tracés SVG) ====== */
+const ICONS = {
+  box:'<path d="M21 8l-9-5-9 5v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/>',
+  user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/>',
+  users:'<circle cx="9" cy="8" r="4"/><path d="M2 21c0-2.5 3-4.5 7-4.5s7 2 7 4.5M16 4.5a4 4 0 010 7M22 21c0-2.2-1.5-4-4-4.8"/>',
+  lock:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/>',
+  phone:'<path d="M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2z"/>',
+  logout:'<path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><path d="M16 17l5-5-5-5M21 12H9"/>',
+  check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+  clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  alert:'<path d="M10.3 3.9L1.8 18a2 2 0 001.7 3h17a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z"/><path d="M12 9v4M12 17h.01"/>',
+  plus:'<path d="M12 5v14M5 12h14"/>',
+  close:'<path d="M6 6l12 12M18 6L6 18"/>',
+  trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',
+  key:'<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3"/>'
+};
+const ic = name => `<svg class="ic" viewBox="0 0 24 24">${ICONS[name] || ''}</svg>`;
+
+/* ====== Initialisation ====== */
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let lang = localStorage.getItem('lang') || 'ar';
+const t = k => I18N[lang]?.[k] ?? I18N.ar[k] ?? k;
+const locale = () => (lang === 'ar' ? 'ar-MA' : 'fr-FR');
+const fmtDate = ts => (ts?.toDate ? ts.toDate() : new Date()).toLocaleString(locale(), { dateStyle: 'short', timeStyle: 'short' });
+
+const app = initializeApp(FIREBASE_CONFIG);
+const auth = getAuth(app);
+const db = getFirestore(app);
+const resetPasswordFn = httpsCallable(getFunctions(app, FUNCTIONS_REGION), 'resetPassword');
+
+let me = null;               // { uid, username, role, phone }
+let firstBusy = false;       // vrai pendant l'activation (évite un chargement prématuré du profil)
+let requests = [], pendings = [], resets = [], users = [];
+let unsubs = [];
+let filter = 'all';
+let reqType = 'rupture';
+let tab = 'requests';
+const STATUS = {
+  open:     { label: 'statusOpen',     icon: 'alert' },
+  progress: { label: 'statusProgress', icon: 'clock' },
+  done:     { label: 'statusDone',     icon: 'check' }
+};
+const ORDER = { open: 0, progress: 1, done: 2 };
+
+/* ====== Utilitaires ====== */
+const cleanUser = s => s.trim().toLowerCase();
+const validUser = u => /^[a-z0-9._-]{3,30}$/.test(u);
+const normPhone = s => s.replace(/[\s.\-()]/g, '');
+const validPhone = p => /^\+?\d{8,15}$/.test(p);
+const emailOf = u => `${u}@${DOMAIN}`;
+
+function msg(id, text, err = false) {
+  const el = $(id);
+  el.textContent = text;
+  el.className = 'msg' + (text ? (err ? ' err' : ' ok') : '');
+}
+function toast(text) {
+  const el = $('toast');
+  el.textContent = text;
+  el.classList.remove('hidden');
+  clearTimeout(toast.timer);
+  toast.timer = setTimeout(() => el.classList.add('hidden'), 2600);
+}
+function errText(err) {
+  const c = err?.code || '';
+  if (['auth/invalid-credential', 'auth/wrong-password', 'auth/user-not-found', 'auth/invalid-email'].includes(c)) return t('errBadLogin');
+  if (c === 'auth/email-already-in-use') return t('errExists');
+  if (c === 'auth/weak-password') return t('errShort');
+  if (c === 'auth/too-many-requests') return t('errTooMany');
+  if (c === 'auth/network-request-failed' || c === 'unavailable') return t('errNetwork');
+  if (c === 'permission-denied' || c === 'functions/permission-denied') return t('errPermission');
+  return err?.message || t('errNetwork');
+}
+function showScreen(name) {
+  $('screen-auth').classList.toggle('hidden', name !== 'auth');
+  $('screen-app').classList.toggle('hidden', name !== 'app');
+}
+function setAuthMode(m) {
+  for (const k of ['login', 'first', 'forgot']) $('f-' + k).classList.toggle('hidden', k !== m);
+  document.querySelectorAll('.seg button').forEach(b => b.classList.toggle('on', b.dataset.mode === m));
+  msg('auth-msg', '');
+}
+
+/* ====== Langue ====== */
+function applyLang() {
+  document.documentElement.lang = lang;
+  document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+  document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });
+  document.querySelectorAll('.lang-toggle').forEach(b => { b.textContent = lang === 'ar' ? 'Français' : 'العربية'; });
+  document.querySelectorAll('[data-ic]').forEach(el => { el.innerHTML = ic(el.dataset.ic); });
+  renderNav();
+  renderAll();
+}
+
+/* ====== Connexion, première connexion, mot de passe oublié ====== */
+$('f-login').addEventListener('submit', async e => {
+  e.preventDefault();
+  const u = cleanUser($('l-user').value);
+  if (!validUser(u)) return msg('auth-msg', t('errUser'), true);
+  const btn = e.target.querySelector('button[type=submit]');
+  btn.disabled = true;
+  try {
+    await signInWithEmailAndPassword(auth, emailOf(u), $('l-pass').value);
+  } catch (err) {
+    msg('auth-msg', errText(err), true);
+  } finally {
+    btn.disabled = false;
+  }
+});
+
+$('f-first').addEventListener('submit', async e => {
+  e.preventDefault();
+  const u = cleanUser($('p-user').value);
+  const phone = normPhone($('p-phone').value);
+  const p1 = $('p-pass').value, p2 = $('p-pass2').value;
+  if (!validUser(u)) return msg('auth-msg', t('errUser'), true);
+  if (!validPhone(phone)) return msg('auth-msg', t('errPhone'), true);
+  if (p1.length < 6) return msg('auth-msg', t('errShort'), true);
+  if (p1 !== p2) return msg('auth-msg', t('errMismatch'), true);
+
+  const btn = e.target.querySelector('button[type=submit]');
+  btn.disabled = true;
+  firstBusy = true;
+  let created = null;
+  try {
+    // 1. le magasinier a pré-enregistré ce nom et ce numéro
+    const pSnap = await getDoc(doc(db, 'pending', u));
+    if (!pSnap.exists() || normPhone(pSnap.data().phone) !== phone)
+      throw Object.assign(new Error('nopending'), { code: 'app/no-pending' });
+    const pending = pSnap.data();
+    // 2. création du compte d'authentification avec le mot de passe choisi
+    created = await createUserWithEmailAndPassword(auth, emailOf(u), p1);
+    // 3. profil lié à ce compte (rôle repris du pré-enregistrement)
+    await setDoc(doc(db, 'users', created.user.uid), {
+      username: u, phone, role: pending.role, createdAt: serverTimestamp()
+    });
+    await deleteDoc(doc(db, 'pending', u)).catch(() => {});
+    firstBusy = false;
+    await loadProfile(created.user);
+  } catch (err) {
+    firstBusy = false;
+    msg('auth-msg', err.code === 'app/no-pending' ? t('errNoPending') : errText(err), true);
+    if (created) await signOut(auth).catch(() => {});
+  } finally {
+    btn.disabled = false;
+  }
+});
+
+$('f-forgot').addEventListener('submit', async e => {
+  e.preventDefault();
+  const u = cleanUser($('k-user').value);
+  const phone = normPhone($('k-phone').value);
+  if (!validUser(u)) return msg('auth-msg', t('errUser'), true);
+  if (!validPhone(phone)) return msg('auth-msg', t('errPhone'), true);
+  const btn = e.target.querySelector('button[type=submit]');
+  btn.disabled = true;
+  try {
+    await setDoc(doc(db, 'resetRequests', u), { phone, createdAt: serverTimestamp() });
+    msg('auth-msg', t('okForgot'));
+    e.target.reset();
+  } catch (err) {
+    msg('auth-msg', errText(err), true);
+  } finally {
+    btn.disabled = false;
+  }
+});
+
+/* ====== Session ====== */
+async function loadProfile(user) {
+  const snap = await getDoc(doc(db, 'users', user.uid));
+  if (!snap.exists()) {
+    await signOut(auth);
+    msg('auth-msg', t('errPermission'), true);
+    return;
+  }
+  me = { uid: user.uid, ...snap.data() };
+  enterApp();
+}
+
+onAuthStateChanged(auth, user => {
+  if (!user) {
+    me = null;
+    stopListeners();
+    showScreen('auth');
+    return;
+  }
+  if (firstBusy) return;
+  loadProfile(user).catch(err => {
+    msg('auth-msg', errText(err), true);
+    signOut(auth);
+  });
+});
+
+function enterApp() {
+  showScreen('app');
+  $('me-name').textContent = me.username;
+  $('me-role').textContent = t(me.role === 'magasin' ? 'roleMagasin' : 'roleChef');
+  $('fab').classList.toggle('hidden', me.role === 'magasin');
+  setTab('requests');
+  startListeners();
+}
+
+/* ====== Données en temps réel ====== */
+function stopListeners() {
+  unsubs.forEach(f => f());
+  unsubs = [];
+}
+function startListeners() {
+  stopListeners();
+  const onErr = err => toast(errText(err));
+  unsubs.push(onSnapshot(query(collection(db, 'requests'), orderBy('createdAt', 'desc')),
+    s => { requests = s.docs.map(d => ({ id: d.id, ...d.data() })); renderRequests(); }, onErr));
+  if (me.role === 'magasin') {
+    unsubs.push(onSnapshot(collection(db, 'pending'),
+      s => { pendings = s.docs.map(d => ({ id: d.id, ...d.data() })); renderUsers(); }, onErr));
+    unsubs.push(onSnapshot(collection(db, 'resetRequests'),
+      s => { resets = s.docs.map(d => ({ id: d.id, ...d.data() })); renderUsers(); }, onErr));
+    unsubs.push(onSnapshot(collection(db, 'users'),
+      s => { users = s.docs.map(d => ({ id: d.id, ...d.data() })); renderUsers(); }, onErr));
+  }
+}
+
+/* ====== Navigation ====== */
+function setTab(k) {
+  tab = k;
+  $('tab-requests').classList.toggle('hidden', k !== 'requests');
+  $('tab-users').classList.toggle('hidden', k !== 'users');
+  renderNav();
+}
+function renderNav() {
+  if (!me) return;
+  const items = [{ k: 'requests', icon: 'box', label: 'navRequests' }];
+  if (me.role === 'magasin') items.push({ k: 'users', icon: 'users', label: 'navUsers' });
+  $('nav').innerHTML = items.map(i =>
+    `<button data-tab="${i.k}" class="${tab === i.k ? 'on' : ''}">${ic(i.icon)}<span>${t(i.label)}</span></button>`
+  ).join('');
+}
+function renderAll() {
+  renderRequests();
+  renderUsers();
+  renderNav();
+}
+
+/* ====== Demandes ====== */
+function renderRequests() {
+  if (!me) return;
+  const isMag = me.role === 'magasin';
+  $('stats').classList.toggle('hidden', !isMag);
+  $('filters').classList.toggle('hidden', !isMag);
+  if (isMag) {
+    const counts = { open: 0, progress: 0, done: 0 };
+    requests.forEach(r => { if (r.status in counts) counts[r.status]++; });
+    const colors = { open: 'var(--red)', progress: 'var(--or)', done: 'var(--gr)' };
+    $('stats').innerHTML = ['open', 'progress', 'done'].map(k => `
+      <div class="stat"><span class="dot" style="background:${colors[k]}"></span>
+        <div class="n">${counts[k]}</div><div class="l">${t(STATUS[k].label)}</div></div>`).join('');
+    $('filters').innerHTML = ['all', 'open', 'progress', 'done'].map(k =>
+      `<button class="chip ${filter === k ? 'on' : ''}" data-filter="${k}">${t(k === 'all' ? 'all' : STATUS[k].label)}</button>`
+    ).join('');
+  }
+  let list = requests.filter(r => !isMag || filter === 'all' || r.status === filter);
+  if (isMag) list = list.slice().sort((a, b) => ORDER[a.status] - ORDER[b.status]);
+  $('list').innerHTML = list.length
+    ? list.map(r => reqCard(r, isMag)).join('')
+    : `<div class="empty">${ic('box')}<div>${t(filter === 'all' ? 'empty' : 'emptyFilter')}</div></div>`;
+}
+
+function reqCard(r, isMag) {
+  const s = STATUS[r.status] || STATUS.open;
+  const rupture = r.type === 'rupture';
+  const tags = [
+    rupture
+      ? `<span class="tag red">${t('stockZero')}</span>`
+      : `<span class="tag">${t('demand')} · ${t('qty')} : ${esc(r.qty)}</span>`,
+    !rupture && r.urgence === 'urgent' ? `<span class="tag red">${t('urgentTag')}</span>` : '',
+    r.status === 'progress' && r.takenBy ? `<span class="tag">${esc(r.takenBy)}</span>` : ''
+  ].join('');
+  let acts = '';
+  if (isMag) {
+    if (r.status === 'open')
+      acts = `<button class="btn or sm" data-act="take" data-id="${r.id}">${ic('clock')}${t('take')}</button>`;
+    else if (r.status === 'progress')
+      acts = `<button class="btn gr sm" data-act="ready" data-id="${r.id}">${ic('check')}${t('ready')}</button>
+              <button class="btn ghost sm" data-act="reopen" data-id="${r.id}">${t('reopen')}</button>`;
+    else
+      acts = `<button class="btn ghost sm" data-act="reopen" data-id="${r.id}">${t('reopen')}</button>`;
+  }
+  return `
+    <article class="req ${r.status}">
+      <div class="req-top">
+        <div>
+          <h3>${esc(r.piece)}</h3>
+          ${r.ref ? `<div class="ref" dir="ltr">${esc(r.ref)}</div>` : ''}
+        </div>
+        <span class="pill ${r.status}">${ic(s.icon)}${t(s.label)}</span>
+      </div>
+      <div class="tags">${tags}</div>
+      ${r.note ? `<div class="note">${esc(r.note)}</div>` : ''}
+      <div class="meta">${t('by')} ${esc(r.createdByName || '—')} · ${fmtDate(r.createdAt)}</div>
+      ${acts ? `<div class="acts">${acts}</div>` : ''}
+    </article>`;
+}
+
+function setStatus(id, status) {
+  const payload = { status, updatedAt: serverTimestamp() };
+  if (status === 'progress') payload.takenBy = me.username;
+  updateDoc(doc(db, 'requests', id), payload).catch(err => toast(errText(err)));
+}
+
+function openSheet() {
+  $('sheet').classList.remove('hidden');
+  $('backdrop').classList.remove('hidden');
+  setType(reqType);
+}
+function closeSheet() {
+  $('sheet').classList.add('hidden');
+  $('backdrop').classList.add('hidden');
+}
+function setType(tp) {
+  reqType = tp;
+  document.querySelectorAll('[data-type]').forEach(b => b.classList.toggle('on', b.dataset.type === tp));
+  const rupture = tp === 'rupture';
+  $('qty-wrap').classList.toggle('hidden', rupture);
+  $('urg-wrap').classList.toggle('hidden', rupture);
+}
+
+$('f-req').addEventListener('submit', e => {
+  e.preventDefault();
+  const piece = $('r-piece').value.trim();
+  if (!piece) return toast(t('errRequired'));
+  const rupture = reqType === 'rupture';
+  addDoc(collection(db, 'requests'), {
+    type: reqType,
+    piece,
+    ref: $('r-ref').value.trim(),
+    qty: rupture ? 0 : Math.max(1, parseInt($('r-qty').value, 10) || 1),
+    urgence: rupture ? 'urgent' : $('r-urgence').value,
+    note: $('r-note').value.trim(),
+    status: 'open',
+    createdBy: me.uid,
+    createdByName: me.username,
+    createdAt: serverTimestamp(),
+    updatedAt: serverTimestamp()
+  }).catch(err => toast(errText(err)));
+  e.target.reset();
+  closeSheet();
+  toast(t('sent'));
+});
+
+/* ====== Gestion des utilisateurs (magasinier) ====== */
+function renderUsers() {
+  if (!me || me.role !== 'magasin') return;
+  const roleLabel = r => t(r === 'magasin' ? 'roleMagasin' : 'roleChef');
+  const empty = `<div class="empty" style="padding:14px">—</div>`;
+
+  $('list-resets').innerHTML = resets.length ? resets.map(r => `
+    <div class="row-item">
+      <div><b dir="ltr">${esc(r.id)}</b><br><small dir="ltr">${esc(r.phone)}</small></div>
+      <div class="inline">
+        <input class="input" dir="ltr" id="rp-${esc(r.id)}" placeholder="${t('provisional')}">
+        <button class="btn sm" data-act="reset" data-id="${esc(r.id)}">${ic('key')}${t('setBtn')}</button>
+      </div>
+    </div>`).join('') : `<div class="empty" style="padding:14px">${t('noResets')}</div>`;
+
+  $('list-pending').innerHTML = pendings.length ? pendings.map(p => `
+    <div class="row-item">
+      <div><b dir="ltr">${esc(p.id)}</b> <small>· ${roleLabel(p.role)}</small><br><small dir="ltr">${esc(p.phone)}</small></div>
+      <button class="btn red sm" data-act="delpending" data-id="${esc(p.id)}">${ic('trash')}${t('delete')}</button>
+    </div>`).join('') : empty;
+
+  $('list-users').innerHTML = users.length ? users.map(u => `
+    <div class="row-item">
+      <div><b dir="ltr">${esc(u.username)}</b> <small>· ${roleLabel(u.role)}</small><br><small dir="ltr">${esc(u.phone || '')}</small></div>
+    </div>`).join('') : empty;
+}
+
+async function doReset(username, btn) {
+  const input = document.getElementById('rp-' + username);
+  const pwd = input ? input.value : '';
+  if (pwd.length < 6) return toast(t('errShort'));
+  btn.disabled = true;
+  try {
+    await resetPasswordFn({ username, tempPassword: pwd });
+    input.value = '';
+    toast(t('resetDone'));
+  } catch (err) {
+    toast(err?.message || t('errNetwork'));
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+$('f-pending').addEventListener('submit', e => {
+  e.preventDefault();
+  const u = cleanUser($('u-name').value);
+  const phone = normPhone($('u-phone').value);
+  if (!validUser(u)) return toast(t('errUser'));
+  if (!validPhone(phone)) return toast(t('errPhone'));
+  setDoc(doc(db, 'pending', u), {
+    phone,
+    role: $('u-role').value,
+    createdAt: serverTimestamp()
+  }).then(() => {
+    e.target.reset();
+    toast(t('saved'));
+  }).catch(err => toast(errText(err)));
+});
+
+/* ====== Actions (délégation d'événements) ====== */
+document.addEventListener('click', e => {
+  if (e.target.closest('.lang-toggle')) {
+    lang = lang === 'ar' ? 'fr' : 'ar';
+    localStorage.setItem('lang', lang);
+    return applyLang();
+  }
+  const x = e.target.closest('button,[data-act]');
+  if (!x) return;
+  if (x.dataset.mode) return setAuthMode(x.dataset.mode);
+  if (x.dataset.tab) return setTab(x.dataset.tab);
+  if (x.dataset.filter) { filter = x.dataset.filter; return renderRequests(); }
+  if (x.dataset.type) return setType(x.dataset.type);
+  switch (x.dataset.act) {
+    case 'logout':    return signOut(auth);
+    case 'new':       return openSheet();
+    case 'close':     return closeSheet();
+    case 'take':      return setStatus(x.dataset.id, 'progress');
+    case 'ready':     return setStatus(x.dataset.id, 'done');
+    case 'reopen':    return setStatus(x.dataset.id, 'open');
+    case 'reset':     return doReset(x.dataset.id, x);
+    case 'delpending':
+      return deleteDoc(doc(db, 'pending', x.dataset.id)).catch(err => toast(errText(err)));
+  }
+});
+
+/* ====== Démarrage ====== */
+applyLang();
+if (FIREBASE_CONFIG.apiKey.startsWith('VOTRE'))
+  msg('auth-msg', 'Configuration Firebase requise dans le fichier. / Firebase config required.', true);
+</script>
+<script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));}</script>
+</body>
+</html>
