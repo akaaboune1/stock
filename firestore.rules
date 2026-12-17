@@ -1,0 +1,58 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function userDoc(uid) { return get(/databases/$(database)/documents/users/$(uid)); }
+    function myRole() { return userDoc(request.auth.uid).data.role; }
+    function isAdmin() { return signedIn() && myRole() == 'admin'; }
+    function isMagasin() { return signedIn() && myRole() == 'magasin'; }
+    function isStaff() { return isAdmin() || isMagasin(); }
+    function pendingDoc(u) { return get(/databases/$(database)/documents/pending/$(u)); }
+
+    match /users/{uid} {
+      allow read: if signedIn();
+      allow create: if signedIn() && request.auth.uid == uid
+        && pendingDoc(request.resource.data.username).data.phone == request.resource.data.phone
+        && pendingDoc(request.resource.data.username).data.role == request.resource.data.role;
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['phone', 'role'])
+        && request.resource.data.role in ['chef', 'magasin', 'admin'];
+      allow delete: if isAdmin() || (isMagasin() && resource.data.role != 'admin');
+    }
+
+    match /accounts/{username} {
+      allow get: if true;
+      allow create, update: if signedIn()
+        && request.resource.data.uid == request.auth.uid
+        && userDoc(request.auth.uid).data.username == username;
+      allow delete: if isStaff();
+    }
+
+    match /pending/{username} {
+      allow get: if true;
+      allow list: if isStaff();
+      allow create, update: if isAdmin()
+        || (isMagasin() && request.resource.data.role in ['chef', 'magasin']);
+      allow delete: if isStaff()
+        || (signedIn() && userDoc(request.auth.uid).data.username == username);
+    }
+
+    match /resetRequests/{username} {
+      allow read, delete: if isStaff();
+      allow create, update: if request.resource.data.keys().hasOnly(['phone', 'createdAt'])
+        && request.resource.data.phone is string;
+    }
+
+    match /requests/{id} {
+      allow read: if signedIn();
+      allow create: if signedIn()
+        && request.resource.data.createdBy == request.auth.uid
+        && request.resource.data.status == 'open';
+      allow update: if isStaff()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'updatedAt', 'takenBy'])
+        && request.resource.data.status in ['open', 'progress', 'done'];
+      allow delete: if isAdmin();
+    }
+  }
+}
